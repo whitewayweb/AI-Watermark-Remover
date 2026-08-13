@@ -76,11 +76,32 @@ def inspect_media(input_path: str):
 
 
 @main.command(name="gui")
-def launch_gui():
-    """Launch PyWebview desktop graphical interface."""
-    from ai_watermark_remover.gui.app import start_gui
-    click.echo("Launching AI-Watermark-Remover Desktop GUI...")
-    start_gui()
+@click.option("--browser", is_flag=True, help="Launch interface in default web browser (HTTP server mode).")
+@click.option("--port", default=5000, help="Port for web server mode.")
+def launch_gui(browser: bool, port: int):
+    """Launch desktop graphical interface or browser web server."""
+    if browser:
+        from ai_watermark_remover.gui.server import start_browser_ui
+        click.echo(f"Launching AI-Watermark-Remover Web UI at http://127.0.0.1:{port}...")
+        start_browser_ui(port=port)
+    else:
+        try:
+            from ai_watermark_remover.gui.app import start_gui
+            click.echo("Launching AI-Watermark-Remover Desktop GUI...")
+            start_gui()
+        except Exception:
+            from ai_watermark_remover.gui.server import start_browser_ui
+            click.echo(f"PyWebview not available, falling back to Web UI at http://127.0.0.1:{port}...")
+            start_browser_ui(port=port)
+
+
+@main.command(name="web")
+@click.option("--port", default=5000, help="Port for web server.")
+def launch_web(port: int):
+    """Launch interactive browser Web UI."""
+    from ai_watermark_remover.gui.server import start_browser_ui
+    click.echo(f"Launching AI-Watermark-Remover Web UI at http://127.0.0.1:{port}...")
+    start_browser_ui(port=port)
 
 
 if __name__ == "__main__":

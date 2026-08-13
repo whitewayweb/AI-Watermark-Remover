@@ -37,6 +37,19 @@ pip install "ai-watermark-remover[all]"
 
 ---
 
+## Runnable Examples
+
+Users can test the library immediately using the built-in example generator and test script:
+
+```bash
+# Run the complete example pipeline (Generates sample assets & runs all engines)
+python examples/run_examples.py
+```
+
+This will automatically create a sample watermarked test image with EXIF metadata in `examples/sample_images/` and output all cleaned files to `examples/output_results/`.
+
+---
+
 ## Python API Usage
 
 ```python
@@ -97,7 +110,10 @@ ai-watermark-remover process-video input.mp4 output.mp4 --skip 5
 # Inspect media metadata
 ai-watermark-remover inspect input.png
 
-# Launch Desktop GUI
+# Launch Interactive Web UI in any Browser (http://127.0.0.1:5000)
+ai-watermark-remover web
+
+# Launch Desktop App GUI
 ai-watermark-remover gui
 ```
 
