@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-watermark-remover"
+version = "0.1.0"
+description = "Modular AI-powered watermark remover and provenance metadata scrubber by White Way Web."
+readme = "README.md"
+authors = [
+    { name = "White Way Web", email = "contact@whitewayweb.com" }
+]
+license = { text = "MIT" }
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Multimedia :: Video",
+]
+keywords = ["watermark-remover", "ai", "florence-2", "lama", "c2pa", "inpainting", "metadata-scrubber", "synthid"]
+dependencies = [
+    "pillow>=9.0.0",
+    "numpy>=1.21.0",
+    "opencv-python-headless>=4.5.0",
+    "click>=8.0.0",
+    "piexif>=1.1.3",
+]
+
+[project.optional-dependencies]
+ai = [
+    "torch>=2.0.0",
+    "transformers>=4.40.0",
+    "simple-lama-inpainting>=0.1.0",
+    "accelerate>=0.26.0",
+]
+gui = [
+    "pywebview>=4.0.0",
+]
+all = [
+    "ai-watermark-remover[ai,gui]",
+]
+dev = [
+    "pytest>=7.0.0",
+    "black",
+    "flake8",
+]
+
+[project.scripts]
+ai-watermark-remover = "ai_watermark_remover.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/whitewayweb/AI-Watermark-Remover"
+Documentation = "https://github.com/whitewayweb/AI-Watermark-Remover#readme"
+Repository = "https://github.com/whitewayweb/AI-Watermark-Remover.git"
