@@ -5,16 +5,16 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ai-watermark-remover"
 version = "0.1.0"
-description = "Modular AI-powered watermark remover and provenance metadata scrubber by White Way Web."
-readme = "README.md"
+description = "State-of-the-art AI watermark remover, deep neural inpainter, and provenance metadata scrubber by White Way Web."
+readme = { file = "README.md", content-type = "text/markdown" }
+requires-python = ">=3.10"
 authors = [
-    { name = "White Way Web", email = "contact@whitewayweb.com" }
+    { name = "White Way Web"}
 ]
-license = { text = "MIT" }
+license = "MIT"
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -23,7 +23,7 @@ classifiers = [
     "Topic :: Multimedia :: Graphics",
     "Topic :: Multimedia :: Video",
 ]
-keywords = ["watermark-remover", "ai", "florence-2", "lama", "c2pa", "inpainting", "metadata-scrubber", "synthid"]
+keywords = ["watermark-remover", "ai", "lama", "c2pa", "inpainting", "metadata-scrubber", "synthid", "steganography"]
 dependencies = [
     "pillow>=9.0.0",
     "numpy>=1.21.0",
