@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ai-watermark-remover"
+name = "universal-ai-watermark-remover"
 version = "0.1.0"
-description = "State-of-the-art AI watermark remover, deep neural inpainter, and provenance metadata scrubber by White Way Web."
+description = "Universal AI watermark remover, deep neural inpainter, and provenance metadata scrubber by White Way Web."
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.10"
 authors = [
@@ -43,7 +43,7 @@ gui = [
     "pywebview>=4.0.0",
 ]
 all = [
-    "ai-watermark-remover[ai,gui]",
+    "universal-ai-watermark-remover[ai,gui]",
 ]
 dev = [
     "pytest>=7.0.0",
@@ -52,9 +52,11 @@ dev = [
 ]
 
 [project.scripts]
+universal-ai-watermark-remover = "ai_watermark_remover.cli:main"
+universal-watermark-remover = "ai_watermark_remover.cli:main"
 ai-watermark-remover = "ai_watermark_remover.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/whitewayweb/AI-Watermark-Remover"
-Documentation = "https://github.com/whitewayweb/AI-Watermark-Remover#readme"
-Repository = "https://github.com/whitewayweb/AI-Watermark-Remover.git"
+Homepage = "https://github.com/whitewayweb/Universal-AI-Watermark-Remover"
+Documentation = "https://github.com/whitewayweb/Universal-AI-Watermark-Remover#readme"
+Repository = "https://github.com/whitewayweb/Universal-AI-Watermark-Remover.git"
