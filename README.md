@@ -45,26 +45,41 @@ Experience seamless, zero-blur watermark removal powered by **Large Mask Inpaint
 
 ## 🚀 Quickstart & Installation
 
-### Option 1: Install via Pip into your project
+### Option 1: Install Directly from GitHub into Any Project
 
 ```bash
-# Basic Core Package (includes Text, Documents, and Metadata engines)
+# Basic package (includes Text, Documents, and Metadata engines)
+pip install git+https://github.com/whitewayweb/AI-Watermark-Remover.git
+
+# Full Neural Network & AI Dependencies (PyTorch + LaMA)
+pip install "ai-watermark-remover[ai] @ git+https://github.com/whitewayweb/AI-Watermark-Remover.git"
+```
+
+Or add directly to your project's `requirements.txt`:
+```text
+ai-watermark-remover[ai] @ git+https://github.com/whitewayweb/AI-Watermark-Remover.git
+```
+
+### Option 2: Standard PyPI Installation
+
+```bash
+# Basic Core Package
 pip install ai-watermark-remover
 
 # Full Neural Network & AI Dependencies (PyTorch + LaMA)
 pip install "ai-watermark-remover[ai]"
 ```
 
-### Option 2: Run from Source
+### Option 3: Run / Develop from Source
 
 ```bash
 git clone https://github.com/whitewayweb/AI-Watermark-Remover.git
 cd AI-Watermark-Remover
 
-# Create virtual environment & install
+# Create virtual environment & install in editable mode
 python3 -m venv venv
 source venv/bin/activate
-pip install -e .
+pip install -e ".[all]"
 ```
 
 ---
