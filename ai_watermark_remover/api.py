@@ -9,11 +9,13 @@ from ai_watermark_remover.core.metadata import MetadataScrubber
 from ai_watermark_remover.core.visible import VisibleRemover
 from ai_watermark_remover.core.invisible import InvisiblePerturber
 from ai_watermark_remover.core.video import VideoProcessor
+from ai_watermark_remover.core.text import TextSanitizer
 
 
 class WatermarkRemover:
     """
     Unified AI Watermark Remover interface provided by White Way Web.
+    Handles Images, Videos, Text, and Documents.
     """
 
     def __init__(self, use_gpu: bool = True):
@@ -22,6 +24,7 @@ class WatermarkRemover:
         self.metadata_engine = MetadataScrubber()
         self.invisible_engine = InvisiblePerturber()
         self.video_engine = VideoProcessor(visible_remover=self.visible_engine)
+        self.text_engine = TextSanitizer()
 
     def remove_visible(
         self,
@@ -85,6 +88,31 @@ class WatermarkRemover:
             manual_boxes=manual_boxes
         )
 
+    def clean_text(self, text: str, normalize_whitespace: bool = True) -> str:
+        """
+        Removes invisible Unicode steganography, zero-width tracking characters,
+        bidi overrides, and exotic whitespace from AI-generated text.
+        """
+        cleaned, _ = self.text_engine.clean_text(text, normalize_whitespace=normalize_whitespace)
+        return cleaned
+
+    def clean_document(self, input_path: str, output_path: str) -> Dict[str, Any]:
+        """
+        Sanitizes text and document files (Markdown, Plain Text, DOCX, ODT, HTML, JSON).
+        """
+        return self.text_engine.clean_file(input_path, output_path)
+
+    def inspect_text(self, text: str) -> Dict[str, Any]:
+        """
+        Inspects text for hidden Unicode watermarks, zero-width characters, and tracking tags.
+        """
+        return self.text_engine.inspect_text(text)
+
     def inspect(self, input_path: str) -> Dict[str, Any]:
-        """Inspects media file metadata and indicators."""
+        """Inspects media or text file metadata and indicators."""
+        ext = input_path.lower().split(".")[-1]
+        if ext in ("txt", "md", "markdown", "html", "htm", "json", "csv"):
+            with open(input_path, "r", encoding="utf-8", errors="replace") as f:
+                return self.text_engine.inspect_text(f.read())
         return self.metadata_engine.inspect_metadata(input_path)
+

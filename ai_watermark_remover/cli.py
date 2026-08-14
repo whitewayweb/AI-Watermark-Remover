@@ -67,12 +67,35 @@ def process_video(input_path: str, output_path: str, skip: int):
 @main.command(name="inspect")
 @click.argument("input_path", type=click.Path(exists=True))
 def inspect_media(input_path: str):
-    """Inspect media file for EXIF, C2PA, and metadata attributes."""
+    """Inspect media or text file for EXIF, C2PA, or Unicode watermarks."""
     remover = WatermarkRemover()
     result = remover.inspect(input_path)
-    click.echo(f"Metadata Inspection for {input_path}:")
+    click.echo(f"Inspection for {input_path}:")
     for k, v in result.items():
         click.echo(f"  {k}: {v}")
+
+
+@main.command(name="clean-text")
+@click.argument("input_path", type=click.Path(exists=True))
+@click.argument("output_path", type=click.Path())
+def clean_text_cmd(input_path: str, output_path: str):
+    """Strip invisible Unicode watermarks and zero-width characters from text/markdown."""
+    remover = WatermarkRemover()
+    stats = remover.clean_document(input_path, output_path)
+    click.echo(f"✓ Cleaned text saved to: {output_path}")
+    click.echo(f"  Hidden characters stripped: {stats.get('total_hidden_chars', 0)}")
+
+
+@main.command(name="clean-doc")
+@click.argument("input_path", type=click.Path(exists=True))
+@click.argument("output_path", type=click.Path())
+def clean_doc_cmd(input_path: str, output_path: str):
+    """Sanitize documents (DOCX, ODT, MD, TXT, HTML) from metadata and Unicode watermarks."""
+    remover = WatermarkRemover()
+    stats = remover.clean_document(input_path, output_path)
+    click.echo(f"✓ Sanitized document saved to: {output_path}")
+    click.echo(f"  Hidden characters stripped: {stats.get('total_hidden_chars', 0)}")
+
 
 
 @main.command(name="gui")
