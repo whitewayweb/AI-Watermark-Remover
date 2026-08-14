@@ -1,142 +1,168 @@
 # AI-Watermark-Remover
 
-> Modular, Open-Source AI Watermark Removal and Provenance Metadata Scrubbing Library. Developed & Maintained by **White Way Web**.
+> **State-of-the-Art Deep Learning AI Watermark Remover & Provenance Metadata Scrubber.**  
+> Developed & Maintained by **[White Way Web](https://github.com/whitewayweb)**.
 
 [![PyPI Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](https://pypi.org/project/ai-watermark-remover/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-brightgreen.svg)](https://python.org)
-
-## Overview
-
-**AI-Watermark-Remover** (`ai-watermark-remover`) is a Python library and CLI/GUI tool for detecting, removing, and neutralizing AI watermarks across **images and videos** (including Sora, Runway, Midjourney, DALL-E, and Stable Diffusion).
-
-Unlike basic overlay removal tools, `ai-watermark-remover` provides **multi-layer protection**:
-1. **Visible Watermark Removal**: Zero-shot AI watermark detection via **Florence-2** and high-fidelity inpainting via **LaMA** (with lightweight OpenCV fallbacks).
-2. **Provenance Metadata Scrubbing**: Complete removal of attached **C2PA manifests**, EXIF tags, IPTC data, and tracking headers.
-3. **Invisible Signal Perturbations**: Neutralizes pixel-level digital watermarks (such as **Google SynthID**) using Fast Fourier Transform (FFT) sub-band filtering and spatial noise jitter.
-4. **Video Processing**: Processes video frame sequences while preserving original audio streams via **FFmpeg**.
+[![Neural Engine: LaMA](https://img.shields.io/badge/Neural%20Engine-LaMA%20Big-purple.svg)](https://github.com/advimman/lama)
 
 ---
 
-## Installation
+## 📸 Side-by-Side Inpainting Studio
 
-### Basic Installation (Lightweight / Core Engine)
+Experience seamless, zero-blur watermark removal powered by **Large Mask Inpainting (LaMA)** deep neural networks with interactive canvas masking:
+
+<p align="center">
+  <img src="docs/images/studio_demo.png" alt="AI Watermark Remover Side-by-Side Studio" width="95%" style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+</p>
+
+*Above: Real OpenAI Sora video frame with top-left watermark erased cleanly using LaMA neural synthesis.*
+
+---
+
+## ✨ Key Features
+
+1. **🧠 Neural Network Inpainting (LaMA)**:
+   * Replaces blurred OpenCV approximations with **LaMA (Large Mask Inpainting)** Fourier Convolutions (`big-lama.pt`).
+   * Synthesizes authentic image textures (sky, clouds, fur, backgrounds) with zero smudging.
+2. **🛡️ Complete C2PA & Provenance Metadata Scrubbing**:
+   * Scans raw binary byte streams for `b"c2pa"` and `b"jumb"` chunks.
+   * Completely strips cryptographic provenance manifests (DALL-E 3, Adobe Firefly, ChatGPT) verified on official **[contentcredentials.org/verify](https://contentcredentials.org/verify)**.
+3. **🎨 Interactive Side-by-Side Web Studio**:
+   * Draw precise masks over any watermark with an adjustable brush slider or 1-click **Auto Mask**.
+   * Instant side-by-side preview with download capabilities.
+4. **🔬 Invisible Watermark Neutralization (SynthID)**:
+   * Neutralizes frequency-domain digital watermarks via Fast Fourier Transform (FFT) sub-band filtering.
+5. **🎬 Full Video Inpainting Pipeline**:
+   * Processes frame sequences with audio pass-through via FFmpeg.
+
+---
+
+## 🚀 Quickstart & Installation
+
+### Option 1: Install via Pip into your project
+
 ```bash
+# Basic Core Package
 pip install ai-watermark-remover
-```
 
-### Full AI Support (Florence-2 + LaMA Models)
-```bash
+# Full Neural Network & AI Dependencies (PyTorch + LaMA)
 pip install "ai-watermark-remover[ai]"
 ```
 
-### With PyWebview GUI
+### Option 2: Run from Source
+
 ```bash
-pip install "ai-watermark-remover[all]"
+git clone https://github.com/whitewayweb/AI-Watermark-Remover.git
+cd AI-Watermark-Remover
+
+# Create virtual environment & install
+python3 -m venv venv
+source venv/bin/activate
+pip install -e .
 ```
 
 ---
 
-## Runnable Examples
+## 🖥️ Launch Interactive Web Studio
 
-Users can test the library immediately using the built-in example generator and test script:
+Launch the built-in side-by-side studio in your browser with a single command:
 
 ```bash
-# Run the complete example pipeline (Generates sample assets & runs all engines)
-python examples/run_examples.py
+ai-watermark-remover web --port 8080
 ```
-
-This will automatically create a sample watermarked test image with EXIF metadata in `examples/sample_images/` and output all cleaned files to `examples/output_results/`.
+Open **[http://127.0.0.1:8080](http://127.0.0.1:8080)** to paint over watermarks and remove them in real-time.
 
 ---
 
-## Python API Usage
+## 💻 Integrate into Your Python Projects
+
+You can easily embed `AI-Watermark-Remover` into your own applications, web backends, or data pipelines:
 
 ```python
 from ai_watermark_remover import WatermarkRemover
 
-# Initialize unified engine
-remover = WatermarkRemover(use_gpu=True)
+# Initialize unified remover
+remover = WatermarkRemover(use_gpu=False)
 
-# 1. Remove visible logos / text / stamps
+# 1. Remove visible watermarks with LaMA Neural Inpainting
 remover.remove_visible(
-    input_path="ai_image.png",
-    output_path="clean_image.png",
-    method="auto"  # 'auto' uses Florence-2 + LaMA
+    input_path="watermarked_image.jpg",
+    output_path="cleaned_image.png",
+    manual_boxes=[(25, 45, 240, 150)],  # Optional: (x1, y1, x2, y2)
+    method="lama"
 )
 
-# 2. Strip C2PA and EXIF provenance metadata
+# 2. Strip C2PA and EXIF provenance metadata (verified on contentcredentials.org)
 remover.strip_metadata(
-    input_path="ai_image.png",
-    output_path="scrubbed_image.png"
+    input_path="dalle3_image.png",
+    output_path="c2pa_free_image.png"
 )
 
-# 3. Neutralize invisible digital watermarks (SynthID / Steganography)
+# 3. Neutralize invisible watermarks (Google SynthID / Steganography)
 remover.perturb_invisible(
-    input_path="ai_image.png",
-    output_path="perturbed_image.png",
-    method="fft"  # 'fft' or 'jitter'
+    input_path="synthid_image.png",
+    output_path="clean_synthid.png",
+    method="fft"
 )
 
-# 4. Process video files (preserving audio)
+# 4. Process an entire AI video (preserving audio)
 remover.process_video(
     input_path="sora_video.mp4",
-    output_path="clean_video.mp4",
+    output_path="clean_sora_video.mp4",
     detection_skip=5
 )
-
-# 5. Inspect media metadata
-info = remover.inspect("ai_image.png")
-print(info)
 ```
 
 ---
 
-## CLI Usage
+## ⌨️ Command Line Interface (CLI)
 
 ```bash
-# Remove visible watermark
-ai-watermark-remover remove-visible input.png output.png --method auto
+# 1. Remove visible watermark with LaMA
+ai-watermark-remover remove-visible input.png output.png --method lama
 
-# Strip C2PA & EXIF metadata
+# 2. Strip C2PA provenance metadata
 ai-watermark-remover strip-metadata input.png output.png
 
-# Neutralize invisible watermarks
+# 3. Neutralize invisible watermarks
 ai-watermark-remover perturb-invisible input.png output.png --method fft
 
-# Process video file
+# 4. Process video file
 ai-watermark-remover process-video input.mp4 output.mp4 --skip 5
 
-# Inspect media metadata
+# 5. Inspect media metadata
 ai-watermark-remover inspect input.png
-
-# Launch Interactive Web UI in any Browser (http://127.0.0.1:5000)
-ai-watermark-remover web
-
-# Launch Desktop App GUI
-ai-watermark-remover gui
 ```
 
 ---
 
-## Architecture & Core Modules
+## 📁 Repository Structure
 
 ```
-ai_watermark_remover/
-├── core/
-│   ├── visible.py      # Florence-2 detection + LaMA inpainting
-│   ├── metadata.py     # C2PA, EXIF, IPTC & XMP header scrubber
-│   ├── invisible.py    # FFT frequency & spatial noise perturber
-│   └── video.py        # FFmpeg video frame & audio pipeline
-├── gui/
-│   └── app.py          # PyWebview GUI application & JS bridge
-├── api.py              # Unified WatermarkRemover API class
-└── cli.py              # Click terminal interface
+AI-Watermark-Remover/
+├── ai_watermark_remover/
+│   ├── core/
+│   │   ├── visible.py      # LaMA neural network inpainting & box masking
+│   │   ├── metadata.py     # Binary C2PA, JUMBF & EXIF scrubber
+│   │   ├── invisible.py    # FFT frequency & spatial noise perturber
+│   │   └── video.py        # FFmpeg video frame sequence pipeline
+│   ├── gui/
+│   │   └── server.py       # Side-by-side interactive canvas studio
+│   ├── api.py              # Unified WatermarkRemover API class
+│   └── cli.py              # Click command-line interface
+├── docs/
+│   └── images/
+│       └── studio_demo.png # Studio screenshot
+└── examples/
+    └── sample_images/      # Real Sora, Stock & C2PA samples
 ```
 
 ---
 
-## License & Attribution
+## 📄 License & Attribution
 
 Licensed under the [MIT License](LICENSE).  
-Developed and maintained by **[White Way Web](https://github.com/whitewayweb)**.
+Developed and maintained with pride by **[White Way Web](https://github.com/whitewayweb)**.
