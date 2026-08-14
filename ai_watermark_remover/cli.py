@@ -77,7 +77,7 @@ def inspect_media(input_path: str):
 
 @main.command(name="gui")
 @click.option("--browser", is_flag=True, help="Launch interface in default web browser (HTTP server mode).")
-@click.option("--port", default=5000, help="Port for web server mode.")
+@click.option("--port", default=8080, help="Port for web server mode.")
 def launch_gui(browser: bool, port: int):
     """Launch desktop graphical interface or browser web server."""
     if browser:
@@ -96,7 +96,7 @@ def launch_gui(browser: bool, port: int):
 
 
 @main.command(name="web")
-@click.option("--port", default=5000, help="Port for web server.")
+@click.option("--port", default=8080, help="Port for web server.")
 def launch_web(port: int):
     """Launch interactive browser Web UI."""
     from ai_watermark_remover.gui.server import start_browser_ui

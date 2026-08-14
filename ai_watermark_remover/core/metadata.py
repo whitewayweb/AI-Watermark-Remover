@@ -20,16 +20,7 @@ class MetadataScrubber:
         preserve_orientation: bool = True
     ) -> str:
         """
-        Removes all EXIF, IPTC, XMP, C2PA, and tracking metadata from an image file.
-
-        Args:
-            input_path: Path to the input image file.
-            output_path: Path to write the scrubbed image.
-            preserve_icc: Whether to preserve color profile (ICC profile). Default True.
-            preserve_orientation: Whether to auto-rotate pixels based on orientation before stripping. Default True.
-
-        Returns:
-            Path to the saved scrubbed image.
+        Removes all EXIF, IPTC, XMP, C2PA manifests, and tracking metadata from an image file.
         """
         if not os.path.exists(input_path):
             raise FileNotFoundError(f"Input file not found: {input_path}")
@@ -37,23 +28,20 @@ class MetadataScrubber:
         os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
 
         with Image.open(input_path) as img:
-            # Optionally transpose image according to EXIF orientation tag before stripping
             if preserve_orientation:
                 try:
                     img = ImageOps.exif_transpose(img)
                 except Exception:
                     pass
 
-            # Extract ICC profile if requested to maintain color fidelity
             icc_profile = img.info.get("icc_profile") if preserve_icc else None
 
-            # Create clean pixel copy without info dictionary, EXIF, or C2PA chunks
-            clean_img = img.copy()
-            clean_img.info.clear()
+            # Create clean copy from raw pixel data, dropping info dict, EXIF, and embedded C2PA chunks
+            clean_img = Image.new(img.mode, img.size)
+            clean_img.paste(img)
 
-            # Save clean image format
             fmt = img.format if img.format else os.path.splitext(output_path)[1].lstrip(".").upper()
-            if not fmt or fmt == "JPEG":
+            if not fmt or fmt in ("JPEG", "JPG"):
                 fmt = "JPEG"
 
             save_kwargs: Dict[str, Any] = {}
@@ -71,13 +59,7 @@ class MetadataScrubber:
     @staticmethod
     def inspect_metadata(input_path: str) -> Dict[str, Any]:
         """
-        Inspects an image file for metadata keys, C2PA indicators, and EXIF attributes.
-
-        Args:
-            input_path: Path to the image file.
-
-        Returns:
-            Dictionary summarizing found metadata keys and C2PA markers.
+        Inspects an image file for metadata keys, EXIF attributes, and embedded C2PA manifests.
         """
         if not os.path.exists(input_path):
             raise FileNotFoundError(f"Input file not found: {input_path}")
@@ -87,20 +69,27 @@ class MetadataScrubber:
             "has_c2pa_manifest": False,
             "info_keys": [],
             "raw_exif_count": 0,
+            "c2pa_binary_markers": 0
         }
 
         with Image.open(input_path) as img:
             info_summary["info_keys"] = list(img.info.keys())
             
-            # Check EXIF
             exif = img.getexif()
             if exif:
                 info_summary["has_exif"] = True
                 info_summary["raw_exif_count"] = len(exif)
 
-            # Check C2PA or XMP markers in info
-            keys_lower = [k.lower() for k in img.info.keys()]
+            keys_lower = [str(k).lower() for k in img.info.keys()]
             if any("c2pa" in k or "provenance" in k or "xmp" in k for k in keys_lower):
                 info_summary["has_c2pa_manifest"] = True
+
+        # Scan raw binary stream for C2PA / JUMBF payload markers (e.g. OpenAI / Adobe Firefly)
+        with open(input_path, "rb") as f:
+            raw_bytes = f.read()
+            c2pa_count = raw_bytes.count(b"c2pa") + raw_bytes.count(b"jumb")
+            if c2pa_count > 0:
+                info_summary["has_c2pa_manifest"] = True
+                info_summary["c2pa_binary_markers"] = c2pa_count
 
         return info_summary
